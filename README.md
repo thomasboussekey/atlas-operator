@@ -543,6 +543,28 @@ This resource describes the desired schema of a MySQL database.
   * The `diff` policy defines a policy for planning the schema diff. In this example, we define a policy that will
     omit any `DROP INDEX` statements from the diff planned by Atlas.
 
+#### Applying migrations to a non-clean database
+
+By default, Atlas refuses to run the first migration on a database that already has objects but no revisions table, failing with `connected database is not clean ... baseline version or allow-dirty is required`. For an existing database, set `baseline` to the version it already matches. When that is not applicable, such as the first apply on a new database at database scope, set `allowDirty` on an `AtlasMigration`, which is equivalent to `atlas migrate apply --allow-dirty`:
+
+```yaml
+apiVersion: db.atlasgo.io/v1alpha1
+kind: AtlasMigration
+metadata:
+  name: atlasmigration-allow-dirty
+spec:
+  urlFrom:
+    secretKeyRef:
+      key: url
+      name: db-credentials
+  allowDirty: true
+  dir:
+    configMapRef:
+      name: migration-dir
+```
+
+`allowDirty` and `baseline` are mutually exclusive; the operator rejects a resource that sets both. Prefer `baseline` where possible, since `allowDirty` skips Atlas's check that the database matches the migration directory. See the [full example](config/samples/atlasmigration/allow-dirty/resource.yaml).
+
 #### Dev database pod metadata
 
 Both `AtlasSchema` and `AtlasMigration` accept labels and annotations for generated dev database pods:

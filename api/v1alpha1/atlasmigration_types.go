@@ -108,6 +108,11 @@ type (
 		RevisionsSchema string `json:"revisionsSchema,omitempty"`
 		// BaselineVersion defines the baseline version of the database on the first migration.
 		Baseline string `json:"baseline,omitempty"`
+		// AllowDirty allows applying migrations on a non-clean database (one with objects but no revisions table),
+		// equivalent to the Atlas CLI `--allow-dirty` flag. Prefer Baseline for existing databases.
+		// Mutually exclusive with Baseline.
+		// +optional
+		AllowDirty bool `json:"allowDirty,omitempty"`
 		// ExecOrder controls how Atlas computes and executes pending migration files to the database.
 		// +kubebuilder:default=linear
 		ExecOrder MigrateExecOrder `json:"execOrder,omitempty"`

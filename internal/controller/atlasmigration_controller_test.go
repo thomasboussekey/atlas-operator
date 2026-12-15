@@ -886,6 +886,28 @@ func TestReconcile_extractMigrationData(t *testing.T) {
 	require.NotNil(t, amd.Dir)
 }
 
+func TestReconcile_extractMigrationData_allowDirty(t *testing.T) {
+	tt := migrationCliTest(t)
+	tt.initDefaultMigrationDir()
+	res := &dbv1alpha1.AtlasMigration{
+		ObjectMeta: migrationObjmeta(),
+		Spec: dbv1alpha1.AtlasMigrationSpec{
+			TargetSpec: dbv1alpha1.TargetSpec{URL: tt.dburl},
+			Dir: dbv1alpha1.Dir{
+				ConfigMapRef: &corev1.LocalObjectReference{Name: "my-configmap"},
+			},
+			AllowDirty: true,
+		},
+	}
+	amd, err := tt.r.extractData(context.Background(), res)
+	require.NoError(t, err)
+	require.True(t, amd.AllowDirty)
+
+	res.Spec.Baseline = "20230412003627"
+	_, err = tt.r.extractData(context.Background(), res)
+	require.EqualError(t, err, "spec.allowDirty and spec.baseline are mutually exclusive")
+}
+
 func TestReconcile_extractCloudMigrationData(t *testing.T) {
 	tt := migrationCliTest(t)
 	tt.initDefaultTokenSecret()

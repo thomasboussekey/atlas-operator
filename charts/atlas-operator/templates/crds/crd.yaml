@@ -285,6 +285,12 @@ spec:
           spec:
             description: AtlasMigrationSpec defines the desired state of AtlasMigration
             properties:
+              allowDirty:
+                description: |-
+                  AllowDirty allows applying migrations on a non-clean database (one with objects but no revisions table),
+                  equivalent to the Atlas CLI `--allow-dirty` flag. Prefer Baseline for existing databases.
+                  Mutually exclusive with Baseline.
+                type: boolean
               backoffLimit:
                 default: 20
                 description: BackoffLimit is the number of retries on error.
