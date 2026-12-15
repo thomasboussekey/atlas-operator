@@ -83,6 +83,7 @@ type (
 		Cloud           *Cloud
 		RevisionsSchema string
 		Baseline        string
+		AllowDirty      bool
 		ExecOrder       string
 		MigrateDown     bool
 		ObservedHash    string
@@ -590,7 +591,8 @@ func (s *migrationRun) migrateApply(ctx context.Context) error {
 			TriggerType:    atlasexec.TriggerTypeKubernetes,
 			TriggerVersion: dbv1alpha1.VersionFromContext(ctx),
 		},
-		Vars: s.data.Vars,
+		Vars:       s.data.Vars,
+		AllowDirty: s.data.AllowDirty,
 	})
 	if err != nil {
 		return asDriftError(err)
@@ -688,6 +690,7 @@ func extractMigrationData(ctx context.Context, c client.Reader, res *dbv1alpha1.
 			DevURL:          s.DevURL,
 			RevisionsSchema: s.RevisionsSchema,
 			Baseline:        s.Baseline,
+			AllowDirty:      s.AllowDirty,
 			ExecOrder:       string(s.ExecOrder),
 			MigrateDown:     false,
 			Policy:          s.Policy,
@@ -696,6 +699,9 @@ func extractMigrationData(ctx context.Context, c client.Reader, res *dbv1alpha1.
 	data.Config, err = s.GetConfig(ctx, c, res.Namespace)
 	if err != nil {
 		return nil, transient(err)
+	}
+	if s.AllowDirty && s.Baseline != "" {
+		return nil, errors.New("spec.allowDirty and spec.baseline are mutually exclusive")
 	}
 	hasConfig := data.Config != nil
 	if hasConfig {

@@ -1,0 +1,44 @@
+# Copyright 2023 The Atlas Operator Authors.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Applies migrations to a database that already contains objects but has no
+# revisions table (e.g. a brand-new database at database scope).
+# For existing databases prefer `baseline`; the two are mutually exclusive.
+apiVersion: db.atlasgo.io/v1alpha1
+kind: AtlasMigration
+metadata:
+  labels:
+    app.kubernetes.io/name: atlasmigration
+    app.kubernetes.io/instance: atlasmigration-allow-dirty-sample
+    app.kubernetes.io/part-of: atlas-operator
+    app.kubernetes.io/managed-by: kustomize
+    app.kubernetes.io/created-by: atlas-operator
+  name: atlasmigration-allow-dirty-sample
+spec:
+  urlFrom:
+    secretKeyRef:
+      key: url
+      name: db-credentials
+  # Equivalent to `atlas migrate apply --allow-dirty`.
+  allowDirty: true
+  dir:
+    local:
+      20230316085611.sql: |
+        CREATE TABLE `users` (
+          `id` int NOT NULL,
+          PRIMARY KEY (`id`)
+        );
+      atlas.sum: |
+        h1:REPLACE_WITH_OUTPUT_OF_atlas_migrate_hash
+        20230316085611.sql h1:REPLACE_WITH_OUTPUT_OF_atlas_migrate_hash
